@@ -8,19 +8,16 @@ import com.example.onebancrestaurant.core.util.Resource
 import com.example.onebancrestaurant.data.model.Cuisine
 import com.example.onebancrestaurant.data.model.CuisineResponse
 import com.example.onebancrestaurant.domain.model.LastOrder
-import com.example.onebancrestaurant.domain.repository.CartRepository
 import com.example.onebancrestaurant.domain.usecase.RestaurantUseCases
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val useCase: RestaurantUseCases,
-    private val cartRepository: CartRepository
 ) : ViewModel() {
 
     private val _homeState = MutableStateFlow<Resource<CuisineResponse>>(Resource.Loading)

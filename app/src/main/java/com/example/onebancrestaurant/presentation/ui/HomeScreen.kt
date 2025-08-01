@@ -281,9 +281,6 @@ fun HomeScreen(
                         DishTile(
                             item = dish,
                             quantityInCart = quantity,
-                            onAddToCart = {
-                                cuisineViewModel.addToCart(dish)
-                            },
                             onIncrease = {
                                 cuisineViewModel.addToCart(dish)
                             },
@@ -455,7 +452,6 @@ fun OrderDialog(
 fun DishTile(
     item: MenuItem,
     quantityInCart: Int,
-    onAddToCart: () -> Unit,
     onIncrease: () -> Unit,
     onDecrease: () -> Unit
 ) {

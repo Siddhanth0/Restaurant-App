@@ -25,12 +25,6 @@ class CuisineDetailViewModel @Inject constructor(
     private val _cartItems = MutableStateFlow<List<OrderItem>>(emptyList())
     val cartItems: StateFlow<List<OrderItem>> = _cartItems
 
-    private val _latestPlacedOrder = MutableStateFlow<List<OrderItem>>(emptyList())
-    val latestPlacedOrder: StateFlow<List<OrderItem>> = _latestPlacedOrder
-
-    private val _lastOrder = MutableStateFlow<LastOrder?>(null)
-    val lastOrder: StateFlow<LastOrder?> = _lastOrder
-
     init {
         viewModelScope.launch {
             cartRepository.getCartItems().collect {
@@ -51,20 +45,6 @@ class CuisineDetailViewModel @Inject constructor(
                 image_url = item.image_url
             )
             cartRepository.addToCart(orderItem)
-        }
-    }
-
-    fun addNewItemOnce(item: MenuItem, onAlreadyInCart: () -> Unit, onAdded: () -> Unit) {
-        viewModelScope.launch {
-            val current = _cartItems.value.find { it.id == item.id }
-            if (current == null) {
-                cartRepository.addToCart(
-                    OrderItem(item.id, item.name, item.price, 1, item.id, item.image_url)
-                )
-                onAdded()
-            } else {
-                onAlreadyInCart()
-            }
         }
     }
 
@@ -121,7 +101,6 @@ class CuisineDetailViewModel @Inject constructor(
                 val orderItems = _cartItems.value
                 val txnId = response.txn_ref_no
                 useCase.saveLastOrderUseCase(orderItems, totalAmount, txnId)
-                _latestPlacedOrder.value = orderItems
                 cartRepository.clearCart()
                 onSuccess()
             } else if (result is Resource.Error) {

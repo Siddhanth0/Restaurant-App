@@ -119,7 +119,9 @@ fun CartScreen(
 
             Button(
                 onClick = onPlaceOrder,
-                modifier = Modifier.fillMaxWidth().height(48.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary)
             ) {
                 Text("Place Order")
@@ -146,14 +148,14 @@ fun CartScreen(
             }
 
             is Resource.Error -> {
-                Toast.makeText(context, "Payment failed: ${state.message}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Payment failed: ${state.message}", Toast.LENGTH_SHORT)
+                    .show()
             }
 
             else -> {}
         }
     }
 }
-
 
 
 @Composable
@@ -194,14 +196,22 @@ fun CartItemCard(
                         if (item.quantity > 1) {
                             Text(text = "-", fontSize = 22.sp)
                         } else {
-                            Icon(Icons.Default.Delete, contentDescription = "Remove", modifier = Modifier.size(16.dp))
+                            Icon(
+                                Icons.Default.Delete,
+                                contentDescription = "Remove",
+                                modifier = Modifier.size(16.dp)
+                            )
                         }
                     }
 
                     Text(text = item.quantity.toString(), fontSize = 22.sp)
 
                     IconButton(onClick = onAdd) {
-                        Icon(Icons.Default.Add, contentDescription = "Add", modifier = Modifier.size(16.dp))
+                        Icon(
+                            Icons.Default.Add,
+                            contentDescription = "Add",
+                            modifier = Modifier.size(16.dp)
+                        )
                     }
                 }
             }
