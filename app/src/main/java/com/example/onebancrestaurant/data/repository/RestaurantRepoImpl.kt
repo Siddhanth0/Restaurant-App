@@ -73,7 +73,7 @@ class RestaurantRepoImpl @Inject constructor(
     }
 
     private var lastOrder: LastOrder? = null
-    private val allOrders = mutableListOf<LastOrder>() // NEW
+    private val allOrders = mutableListOf<LastOrder>()
 
     override suspend fun saveLastOrder(
         items: List<OrderItem>,

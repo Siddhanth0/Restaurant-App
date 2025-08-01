@@ -3,6 +3,8 @@ package com.example.onebancrestaurant.presentation.ui
 import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,10 +21,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -35,6 +40,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -83,7 +89,6 @@ fun CuisineDetailScreen(
                     quantity = quantity,
                     onAdd = { viewModel.addToCart(item) },
                     onRemove = { viewModel.removeFromCart(item) },
-                    viewModel
                 )
             }
         }
@@ -96,7 +101,6 @@ fun DishCard(
     quantity: Int,
     onAdd: () -> Unit,
     onRemove: () -> Unit,
-    viewModel: CuisineDetailViewModel
 ) {
     Card(
         shape = RoundedCornerShape(12.dp),
@@ -119,84 +123,71 @@ fun DishCard(
 
                 Column(Modifier.weight(1f)) {
                     Text(text = item.name, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-
                     Spacer(modifier = Modifier.height(8.dp))
-
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        // Price at start
                         Text(
                             text = "₹${item.price}",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium,
                             modifier = Modifier.weight(1f)
                         )
-
-                        // Quantity Controls at end
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (quantity > 1) {
-                                Text(
-                                    text = "-",
-                                    fontSize = 22.sp,
-                                    fontWeight = FontWeight.Bold,
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            if (quantity > 0) {
+                                Box(
                                     modifier = Modifier
-                                        .padding(horizontal = 12.dp)
-                                        .clickable { onRemove() }
+                                        .size(32.dp)
+                                        .clickable { onRemove() },
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    if (quantity > 1) {
+                                        Text(
+                                            text = "-",
+                                            fontSize = 22.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            textAlign = TextAlign.Center
+                                        )
+                                    } else {
+                                        Icon(
+                                            Icons.Default.Delete,
+                                            contentDescription = "Remove",
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    }
+                                }
+                                Text(
+                                    text = quantity.toString(),
+                                    fontSize = 22.sp
                                 )
-                            } else if (quantity == 1) {
-                                IconButton(onClick = onRemove) {
-                                    Icon(
-                                        imageVector = Icons.Default.Delete,
-                                        modifier = Modifier.size(16.dp),
-                                        contentDescription = "Delete"
+                                Box(
+                                    modifier = Modifier
+                                        .size(32.dp)
+                                        .clickable { onAdd() },
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = "+",
+                                        fontSize = 22.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        textAlign = TextAlign.Center
                                     )
                                 }
+                            } else {
+                                Button(
+                                    onClick = onAdd,
+                                    modifier = Modifier.height(36.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary)
+                                ) {
+                                    Text("Add", fontSize = 12.sp)
+                                }
                             }
-
-                            Text(
-                                text = "$quantity",
-                                fontSize = 16.sp,
-                                modifier = Modifier.padding(horizontal = 8.dp)
-                            )
-
-                            Text(
-                                text = "+",
-                                fontSize = 22.sp,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier
-                                    .padding(horizontal = 12.dp)
-                                    .clickable { onAdd() }
-                            )
                         }
                     }
-                    val context = LocalContext.current
-                    // Add to Cart Button (always visible)
-                    Text(
-                        text = "Add to Cart",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier
-                            .align(Alignment.End)
-                            .padding(top = 8.dp)
-                            .clickable {
-                                viewModel.addNewItemOnce(
-                                    item = item,
-                                    onAlreadyInCart = {
-                                        Toast.makeText(
-                                            context,
-                                            "Item already in cart",
-                                            Toast.LENGTH_SHORT
-                                        ).show()
-                                    },
-                                    onAdded = {
-                                        Toast.makeText(context, "Added to cart", Toast.LENGTH_SHORT)
-                                            .show()
-                                    }
-                                )
-                            }
-                    )
                 }
             }
         }

@@ -16,15 +16,20 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -35,6 +40,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -91,7 +97,9 @@ fun HomeScreen(
         is Resource.Error -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             val errorMessage = (state as Resource.Error).message ?: "Something went wrong"
             Box(
-                modifier = Modifier.fillMaxSize().padding(16.dp),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(16.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -117,19 +125,21 @@ fun HomeScreen(
             val cuisines = (state as Resource.Success).data.cuisines
             val topDishes = cuisines.flatMap { it.items }.sortedByDescending { it.rating }.take(3)
             val listState = rememberLazyListState(initialFirstVisibleItemIndex = cuisines.size)
-            val fling = rememberSnapFlingBehavior(snapLayoutInfoProvider = SnapLayoutInfoProvider(listState))
+            val fling =
+                rememberSnapFlingBehavior(snapLayoutInfoProvider = SnapLayoutInfoProvider(listState))
             val context = LocalContext.current
-            val language = viewModel.language.collectAsState()
+            val language = viewModel.language
+            var showDialog by remember { mutableStateOf(false) }
+            var selectedLanguage by remember { mutableStateOf(language.value) }
             Column(
-                modifier = Modifier.fillMaxSize().padding(bottom = 16.dp)
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(bottom = 16.dp)
             ) {
                 TopAppBar(
                     title = { Text("Home") },
                     actions = {
-                        IconButton(onClick = {
-                            viewModel.toggleLanguage()
-                            Toast.makeText(context, "Language changed to ${language.value}", Toast.LENGTH_SHORT).show()
-                        }) {
+                        IconButton(onClick = { showDialog = true }) {
                             Icon(
                                 painter = painterResource(R.drawable.language),
                                 modifier = Modifier.size(24.dp),
@@ -142,7 +152,59 @@ fun HomeScreen(
                     },
                     modifier = Modifier.fillMaxWidth()
                 )
+                if (showDialog) {
+                    AlertDialog(
+                        onDismissRequest = { showDialog = false },
+                        title = { Text("Select Language") },
+                        text = {
+                            Column {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.fillMaxWidth().clickable {
+                                        selectedLanguage = "English"
+                                    }
+                                ) {
+                                    RadioButton(
+                                        selected = selectedLanguage == "English",
+                                        onClick = { selectedLanguage = "English" }
+                                    )
+                                    Text("English")
+                                }
 
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.fillMaxWidth().clickable {
+                                        selectedLanguage = "Hindi"
+                                    }
+                                ) {
+                                    RadioButton(
+                                        selected = selectedLanguage == "Hindi",
+                                        onClick = { selectedLanguage = "Hindi" }
+                                    )
+                                    Text("Hindi")
+                                }
+                            }
+                        },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                viewModel.setLanguage(selectedLanguage)
+                                showDialog = false
+                                Toast.makeText(
+                                    context,
+                                    "Language changed to $selectedLanguage",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }) {
+                                Text("Apply", color = MaterialTheme.colorScheme.onBackground)
+                            }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { showDialog = false }) {
+                                Text("Cancel", color = MaterialTheme.colorScheme.onBackground)
+                            }
+                        }
+                    )
+                }
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxSize()
@@ -181,7 +243,10 @@ fun HomeScreen(
                                                 .fillMaxSize()
                                                 .background(
                                                     brush = Brush.verticalGradient(
-                                                        colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.6f)),
+                                                        colors = listOf(
+                                                            Color.Transparent,
+                                                            Color.Black.copy(alpha = 0.6f)
+                                                        ),
                                                         startY = 300f,
                                                     )
                                                 )
@@ -286,7 +351,11 @@ fun PreviousOrderCard(
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onBackground
                     )
-                    Text("Order ID: ", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onBackground)
+                    Text(
+                        "Order ID: ",
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
                     Text("#${txnId.take(20)}", fontWeight = FontWeight.SemiBold)
                 }
                 Column {
@@ -321,8 +390,9 @@ fun OrderDialog(
     val cgst = subtotal * 0.025
     val sgst = subtotal * 0.025
     val total = subtotal + cgst + sgst
+    val scrollState = rememberScrollState()
 
-    androidx.compose.material3.AlertDialog(
+    AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(onClick = onDismiss) {
@@ -333,7 +403,12 @@ fun OrderDialog(
             Text("Order Details")
         },
         text = {
-            Column {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 300.dp)
+                    .verticalScroll(scrollState)
+            ) {
                 orderItems.forEach { item ->
                     val price = item.price.toDoubleOrNull() ?: 0.0
                     val totalPerItem = price * item.quantity
@@ -411,28 +486,52 @@ fun DishTile(
             }
 
             if (quantityInCart > 0) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        "–",
-                        modifier = Modifier.clickable { onDecrease() },
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.Bold
-                    )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(32.dp)
+                            .clickable { onDecrease() },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (quantityInCart > 1) {
+                            Text(
+                                text = "-",
+                                fontSize = 22.sp,
+                                fontWeight = FontWeight.Bold,
+                                textAlign = TextAlign.Center
+                            )
+                        } else {
+                            Icon(
+                                Icons.Default.Delete,
+                                contentDescription = "Remove",
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
                     Text(
                         text = quantityInCart.toString(),
-                        modifier = Modifier.padding(horizontal = 12.dp),
                         fontSize = 22.sp
                     )
-                    Text(
-                        "+",
-                        modifier = Modifier.clickable { onIncrease() },
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.Bold
-                    )
+                    Box(
+                        modifier = Modifier
+                            .size(32.dp)
+                            .clickable { onIncrease() },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "+",
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
             } else {
                 Button(
-                    onClick = onAddToCart,
+                    onClick = onIncrease,
                     modifier = Modifier.height(36.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary)
                 ) {

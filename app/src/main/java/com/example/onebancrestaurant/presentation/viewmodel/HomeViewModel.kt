@@ -1,5 +1,7 @@
 package com.example.onebancrestaurant.presentation.viewmodel
 
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.onebancrestaurant.core.util.Resource
@@ -24,16 +26,16 @@ class HomeViewModel @Inject constructor(
     private val _homeState = MutableStateFlow<Resource<CuisineResponse>>(Resource.Loading)
     val homeState: StateFlow<Resource<CuisineResponse>> = _homeState
 
-    private val _language = MutableStateFlow("English")
-    val language: StateFlow<String> = _language.asStateFlow()
-
     init {
         loadCuisines()
     }
+    private val _language = mutableStateOf("English")
+    val language: State<String> = _language
 
-    fun toggleLanguage() {
-        _language.value = if (_language.value == "Hindi") "English" else "Hindi"
+    fun setLanguage(newLang: String) {
+        _language.value = newLang
     }
+
 
     private fun loadCuisines() {
         viewModelScope.launch {
@@ -50,7 +52,7 @@ class HomeViewModel @Inject constructor(
                     totalPages = result.data.total_pages ?: 1
                     page++
                 } else {
-                    _homeState.value = result // Error or loading passed through
+                    _homeState.value = result
                     return@launch
                 }
             } while (page <= totalPages)
